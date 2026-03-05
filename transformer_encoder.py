@@ -33,3 +33,33 @@ X = X[np.newaxis, :, :]
 
 print(f"\nFormato do tensor de entrada X: {X.shape}")
 print(f"(BatchSize={X.shape[0]}, SequenceLength={X.shape[1]}, d_model={X.shape[2]})")
+
+
+def softmax(x):
+    x_shifted = x - np.max(x, axis=-1, keepdims=True)
+    exp_x = np.exp(x_shifted)
+    return exp_x / np.sum(exp_x, axis=-1, keepdims=True)
+
+
+def scaled_dot_product_attention(X, W_Q, W_K, W_V):
+    Q = X @ W_Q
+    K = X @ W_K
+    V = X @ W_V
+    dk = Q.shape[-1]
+    scores = Q @ K.transpose(0, 2, 1) / np.sqrt(dk)
+    weights = softmax(scores)
+    return weights @ V
+
+
+def layer_norm(x, eps=1e-6):
+    mean = np.mean(x, axis=-1, keepdims=True)
+    var = np.var(x, axis=-1, keepdims=True)
+    return (x - mean) / np.sqrt(var + eps)
+
+
+def ffn(x, W1, b1, W2, b2):
+    hidden = np.maximum(0, x @ W1 + b1)
+    return hidden @ W2 + b2
+
+
+print("\nFunções de atenção, normalização e FFN definidas com sucesso.")
