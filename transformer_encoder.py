@@ -63,3 +63,32 @@ def ffn(x, W1, b1, W2, b2):
 
 
 print("\nFunções de atenção, normalização e FFN definidas com sucesso.")
+
+
+d_ff = 256
+N = 6
+
+encoder_weights = []
+for _ in range(N):
+    layer = {
+        "W_Q": np.random.randn(d_model, d_model),
+        "W_K": np.random.randn(d_model, d_model),
+        "W_V": np.random.randn(d_model, d_model),
+        "W1": np.random.randn(d_model, d_ff),
+        "b1": np.random.randn(d_ff),
+        "W2": np.random.randn(d_ff, d_model),
+        "b2": np.random.randn(d_model),
+    }
+    encoder_weights.append(layer)
+
+Z = X.copy()
+for i, layer in enumerate(encoder_weights):
+    X_att = scaled_dot_product_attention(Z, layer["W_Q"], layer["W_K"], layer["W_V"])
+    X_norm1 = layer_norm(Z + X_att)
+    X_ffn = ffn(X_norm1, layer["W1"], layer["b1"], layer["W2"], layer["b2"])
+    X_out = layer_norm(X_norm1 + X_ffn)
+    Z = X_out
+
+print(f"\nFormato do tensor de saída Z após {N} camadas: {Z.shape}")
+print(f"(BatchSize={Z.shape[0]}, SequenceLength={Z.shape[1]}, d_model={Z.shape[2]})")
+print(f"\nRepresentação Z (vetor da primeira palavra após encoder):\n{Z[0, 0, :8]}...")
